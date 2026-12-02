@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Setup Tracker" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="" />
+  <title>Setup Tracker V2 — Mobile</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18223d;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --active: #10b981;
+      --loading: #f59e0b;
+      --none: #ef4444;
+      --unassigned: #64748b;
+      --accent: #38bdf8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 88px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .reset-all-btn,
+    .install-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .install-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #bae6fd;
+    }
+
+    .install-btn[hidden] {
+      display: none;
+    }
+
+    .reset-all-btn:active,
+    .install-btn:active {
+      transform: scale(0.97);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.active { background: var(--active); }
+    .dot.loading { background: var(--loading); }
+    .dot.none { background: var(--none); }
+
+    .search-row {
+      margin-top: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .cat-bar {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .cat-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .container {
+      padding: 14px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .section-header {
+      width: 100%;
+      background: var(--surface-2);
+      border: none;
+      color: var(--text);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-badge {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .items-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .items-list.collapsed {
+      display: none;
+    }
+
+    .setup-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setup-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .symbol-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .symbol {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .bias-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .bias-badge.long {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .bias-badge.short {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .pair-name {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cat-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .cat-tag.Index { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; }
+    .cat-tag.Energy { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .cat-tag.Metals { background: rgba(234, 179, 8, 0.2); color: #fef08a; }
+    .cat-tag.Cryptocurrency { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
+
+    .note-row {
+      width: 100%;
+    }
+
+    .note-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .note-input::placeholder {
+      color: rgba(148, 163, 184, 0.55);
+    }
+
+    .note-input:focus {
+      border-color: var(--accent);
+    }
+
+    .setup-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-picker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .state-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .state-btn .inner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      opacity: 0.35;
+    }
+
+    .state-btn[data-state="active"] .inner { background: var(--active); }
+    .state-btn[data-state="loading"] .inner { background: var(--loading); }
+    .state-btn[data-state="none"] .inner { background: var(--none); }
+
+    .state-btn.selected {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .state-btn.selected .inner {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .bias-picker {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .bias-btn {
+      min-height: 30px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .bias-btn[data-bias="long"].selected {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+
+    .bias-btn[data-bias="short"].selected {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+
+    .reset-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .reset-btn:active,
+    .bias-btn:active {
+      transform: scale(0.97);
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 16, 32, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: #061021;
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">
+        <span>📊</span>
+        <span>Setup Tracker V2</span>
+      </div>
+      <div class="topbar-right">
+        <button id="installBtn" type="button" class="install-btn" hidden>INSTALL</button>
+        <div class="legend" aria-label="Status legend">
+          <span class="dot active" title="Active"></span>
+          <span class="dot loading" title="Loading"></span>
+          <span class="dot none" title="No Setup"></span>
+        </div>
+        <button id="resetAllBtn" type="button" class="reset-all-btn" title="Reset all to unassigned">
+          RESET ALL
+        </button>
+      </div>
+    </div>
+    <div class="search-row">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Search pair, bias, or note (e.g. EURUSD, Long, OB)..."
+        autocomplete="off"
+      />
+    </div>
+    <div class="cat-bar" role="group" aria-label="Asset category filter">
+      <button type="button" class="cat-chip active" data-cat="All">All</button>
+      <button type="button" class="cat-chip" data-cat="FX">FX</button>
+      <button type="button" class="cat-chip" data-cat="Index">Index</button>
+      <button type="button" class="cat-chip" data-cat="Metals">Metals</button>
+      <button type="button" class="cat-chip" data-cat="Energy">Energy</button>
+      <button type="button" class="cat-chip" data-cat="Cryptocurrency">Cryptocurrency</button>
+    </div>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <nav class="bottom-bar" aria-label="Section filter">
+    <button class="filter-chip active" data-filter="all">All</button>
+    <button class="filter-chip" data-filter="active">Active</button>
+    <button class="filter-chip" data-filter="loading">Loading</button>
+    <button class="filter-chip" data-filter="none">No Setup</button>
+    <button class="filter-chip" data-filter="unassigned">Unassigned</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "setup_tracker_v2_maven40_mobile_state";
+    const CACHE_NAME = "setup-tracker-v2-pwa-v2";
+
+    function createAppIconDataUrl(size = 512) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#0b1020"/>
+        <rect x="36" y="36" width="440" height="440" rx="88" fill="#121a30" stroke="#38bdf8" stroke-width="6" stroke-opacity="0.35"/>
+        <rect x="116" y="256" width="56" height="132" rx="14" fill="#10b981"/>
+        <rect x="200" y="192" width="56" height="196" rx="14" fill="#38bdf8"/>
+        <rect x="284" y="136" width="56" height="252" rx="14" fill="#f59e0b"/>
+        <circle cx="388" cy="144" r="24" fill="#10b981"/>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function registerInlineManifest() {
+      const iconUrl = createAppIconDataUrl(512);
+      const appleIconEl = document.getElementById("appleTouchIconLink");
+      if (appleIconEl) appleIconEl.href = iconUrl;
+
+      const manifest = {
+        name: "Setup Tracker V2",
+        short_name: "Setup Tracker",
+        description: "Mobile trading setup tracker for Maven Trading instruments.",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#0b1020",
+        theme_color: "#0b1020",
+        icons: [
+          {
+            src: iconUrl,
+            sizes: "192x192 512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], {
+        type: "application/manifest+json"
+      });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const manifestLink = document.getElementById("pwaManifestLink");
+      if (manifestLink) manifestLink.href = manifestUrl;
+    }
+
+    function registerInlineServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      if (
+        window.location.protocol !== "https:" &&
+        window.location.hostname !== "localhost" &&
+        window.location.hostname !== "127.0.0.1"
+      ) {
+        return;
+      }
+
+      const swCode = `
+        const CACHE_NAME = "${CACHE_NAME}";
+
+        self.addEventListener("install", (event) => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => {
+              return cache.addAll([self.registration.scope]);
+            }).then(() => self.skipWaiting())
+          );
+        });
+
+        self.addEventListener("activate", (event) => {
+          event.waitUntil(
+            caches.keys().then((keys) =>
+              Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+            ).then(() => self.clients.claim())
+          );
+        });
+
+        self.addEventListener("fetch", (event) => {
+          if (event.request.method !== "GET") return;
+          const url = new URL(event.request.url);
+          if (url.protocol !== "http:" && url.protocol !== "https:") return;
+
+          event.respondWith(
+            caches.match(event.request).then((cached) => {
+              if (cached) {
+                fetch(event.request).then((res) => {
+                  if (res && res.ok) {
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, res.clone()));
+                  }
+                }).catch(() => {});
+                return cached;
+              }
+
+              return fetch(event.request).then((res) => {
+                if (res && res.ok && url.origin === self.location.origin) {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                }
+                return res;
+              }).catch(() => caches.match(self.registration.scope));
+            })
+          );
+        });
+      `;
+
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+
+      navigator.serviceWorker.register(swUrl).catch((err) => {
+        console.warn("Service worker registration skipped:", err);
+      });
+    }
+
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.hidden = false;
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (installBtn) installBtn.hidden = true;
+    });
+
+    registerInlineManifest();
+    registerInlineServiceWorker();
+
+    // 40 instruments: 28 FX (7 majors + 21 minors), 2 Metals, 1 Energy, 2 Crypto, 7 Indices
+    const DEFAULT_INSTRUMENTS = [
+      // Forex - Majors (7)
+      { id: "EURUSD.x", name: "Euro vs US Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "GBPUSD.x", name: "Great Britain Pound vs US Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "USDJPY.x", name: "US Dollar vs Japanese Yen", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "USDCHF.x", name: "US Dollar vs Swiss Franc", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "USDCAD.x", name: "US Dollar vs Canadian Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "AUDUSD.x", name: "Australian Dollar vs US Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "NZDUSD.x", name: "New Zealand Dollar vs US Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+
+      // Forex - Minors (21)
+      { id: "AUDCAD.x", name: "Australian Dollar vs Canadian Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "AUDCHF.x", name: "Australian Dollar vs Swiss Franc", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "AUDJPY.x", name: "Australian Dollar vs Japanese Yen", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "AUDNZD.x", name: "Australian Dollar vs New Zealand Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "CADCHF.x", name: "Canadian Dollar vs Swiss Franc", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "CADJPY.x", name: "Canadian Dollar vs Japanese Yen", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "CHFJPY.x", name: "Swiss Franc vs Japanese Yen", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "EURAUD.x", name: "Euro vs Australian Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "EURCAD.x", name: "Euro vs Canadian Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "EURCHF.x", name: "Euro vs Swiss Franc", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "EURGBP.x", name: "Euro vs Great Britain Pound", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "EURJPY.x", name: "Euro vs Japanese Yen", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "EURNZD.x", name: "Euro vs New Zealand Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "GBPAUD.x", name: "Great Britain Pound vs Australian Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "GBPCAD.x", name: "Great Britain Pound vs Canadian Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "GBPCHF.x", name: "Great Britain Pound vs Swiss Franc", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "GBPJPY.x", name: "Great Britain Pound vs Japanese Yen", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "GBPNZD.x", name: "Great Britain Pound vs New Zealand Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "NZDCAD.x", name: "New Zealand Dollar vs Canadian Dollar", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "NZDCHF.x", name: "New Zealand Dollar vs Swiss Franc", cat: "FX", status: "unassigned", bias: "", note: "" },
+      { id: "NZDJPY.x", name: "New Zealand Dollar vs Japanese Yen", cat: "FX", status: "unassigned", bias: "", note: "" },
+
+      // Metals (2)
+      { id: "XAUUSD.x", name: "Gold vs US Dollar", cat: "Metals", status: "unassigned", bias: "", note: "" },
+      { id: "XAGUSD.x", name: "Silver vs US Dollar", cat: "Metals", status: "unassigned", bias: "", note: "" },
+
+      // Energies (1)
+      { id: "WTI.x", name: "WTI Crude Oil CFD", cat: "Energy", status: "unassigned", bias: "", note: "" },
+
+      // Cryptocurrencies (2)
+      { id: "BTCUSD.x", name: "Bitcoin vs US Dollar", cat: "Cryptocurrency", status: "unassigned", bias: "", note: "" },
+      { id: "ETHUSD.x", name: "Ethereum vs US Dollar", cat: "Cryptocurrency", status: "unassigned", bias: "", note: "" },
+
+      // Indices - US (3)
+      { id: "US30.x", name: "US Wall Street 30 Index CFD", cat: "Index", status: "unassigned", bias: "", note: "" },
+      { id: "US100.x", name: "US Tech 100 Index CFD", cat: "Index", status: "unassigned", bias: "", note: "" },
+      { id: "US500.x", name: "US SPX 500 Index CFD", cat: "Index", status: "unassigned", bias: "", note: "" },
+
+      // Indices - Europe & UK (2)
+      { id: "UK100.x", name: "UK 100 Index CFD", cat: "Index", status: "unassigned", bias: "", note: "" },
+      { id: "GER40.x", name: "Germany 40 Index CFD", cat: "Index", status: "unassigned", bias: "", note: "" },
+
+      // Indices - Asia-Pacific (2)
+      { id: "JAP225.x", name: "Japan 225 Index CFD", cat: "Index", status: "unassigned", bias: "", note: "" },
+      { id: "AUS200.x", name: "Australia 200 Index CFD", cat: "Index", status: "unassigned", bias: "", note: "" }
+    ];
+
+    const SECTIONS = [
+      { key: "active", label: "Active Setups", dotColor: "#10b981" },
+      { key: "loading", label: "Loading Setups", dotColor: "#f59e0b" },
+      { key: "none", label: "No Setups", dotColor: "#ef4444" },
+      { key: "unassigned", label: "Unassigned", dotColor: "#64748b" }
+    ];
+
+    let state = loadState();
+    let activeFilter = "all";
+    let activeCategory = "All";
+    let searchQuery = "";
+    const collapsedSections = new Set(["unassigned"]);
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length) {
+          return saved.map((item) => ({
+            bias: "",
+            note: "",
+            ...item
+          }));
+        }
+      } catch (_) {}
+      return structuredClone(DEFAULT_INSTRUMENTS);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function setStatus(id, nextStatus) {
+      state = state.map((item) =>
+        item.id === id ? { ...item, status: nextStatus } : item
+      );
+      saveState();
+      render();
+    }
+
+    function toggleBias(id, clickedBias) {
+      state = state.map((item) => {
+        if (item.id !== id) return item;
+        const nextBias = item.bias === clickedBias ? "" : clickedBias;
+        return { ...item, bias: nextBias };
+      });
+      saveState();
+      render();
+    }
+
+    function setNote(id, noteText) {
+      state = state.map((item) =>
+        item.id === id ? { ...item, note: noteText } : item
+      );
+      saveState();
+    }
+
+    function resetItem(id) {
+      state = state.map((item) =>
+        item.id === id
+          ? { ...item, status: "unassigned", bias: "", note: "" }
+          : item
+      );
+      saveState();
+      render();
+    }
+
+    function resetAll() {
+      if (!confirm("Reset all 40 instruments (status, bias & notes) back to Unassigned?")) return;
+      state = state.map((item) => ({
+        ...item,
+        status: "unassigned",
+        bias: "",
+        note: ""
+      }));
+      saveState();
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      const q = searchQuery.trim().toLowerCase();
+      const hasNarrowingFilter = Boolean(q) || activeCategory !== "All";
+
+      const filtered = state.filter((item) => {
+        if (activeCategory !== "All" && item.cat !== activeCategory) {
+          return false;
+        }
+        if (!q) return true;
+        return (
+          item.id.toLowerCase().includes(q) ||
+          item.name.toLowerCase().includes(q) ||
+          item.cat.toLowerCase().includes(q) ||
+          (item.bias && item.bias.toLowerCase().includes(q)) ||
+          (item.note && item.note.toLowerCase().includes(q))
+        );
+      });
+
+      const sectionsToShow =
+        activeFilter === "all"
+          ? SECTIONS
+          : SECTIONS.filter((s) => s.key === activeFilter);
+
+      app.innerHTML = sectionsToShow
+        .map((sec) => {
+          const items = filtered.filter((item) => item.status === sec.key);
+          const isCollapsed = collapsedSections.has(sec.key) && !hasNarrowingFilter;
+
+          return `
+            <section class="section-card">
+              <button class="section-header" data-section="${sec.key}">
+                <span class="section-title">
+                  <span class="dot" style="background:${sec.dotColor}"></span>
+                  <span>${sec.label}</span>
+                </span>
+                <span class="count-badge">${items.length}</span>
+              </button>
+              <div class="items-list ${isCollapsed ? "collapsed" : ""}">
+                ${
+                  items.length
+                    ? items
+                        .map(
+                          (item) => `
+                        <article class="setup-card">
+                          <div class="setup-top">
+                            <div>
+                              <div class="symbol-row">
+                                <span class="symbol">${item.id}</span>
+                                ${
+                                  item.bias
+                                    ? `<span class="bias-badge ${item.bias}">${item.bias}</span>`
+                                    : ""
+                                }
+                              </div>
+                              <div class="pair-name">${item.name}</div>
+                            </div>
+                            <span class="cat-tag ${item.cat}">${item.cat}</span>
+                          </div>
+
+                          <div class="note-row">
+                            <input
+                              type="text"
+                              class="note-input"
+                              data-note-id="${item.id}"
+                              value="${escapeHtml(item.note || "")}"
+                              placeholder="Setup note (e.g. 4H OB + FVG retest)..."
+                              maxlength="120"
+                            />
+                          </div>
+
+                          <div class="setup-bottom">
+                            <div class="controls-left">
+                              <div class="status-picker" role="group" aria-label="Status for ${item.id}">
+                                ${["active", "loading", "none"]
+                                  .map(
+                                    (st) => `
+                                  <button
+                                    type="button"
+                                    class="state-btn ${item.status === st ? "selected" : ""}"
+                                    data-id="${item.id}"
+                                    data-state="${st}"
+                                    title="Mark ${st}"
+                                  >
+                                    <span class="inner"></span>
+                                  </button>
+                                `
+                                  )
+                                  .join("")}
+                              </div>
+
+                              <div class="bias-picker" role="group" aria-label="Bias for ${item.id}">
+                                <button
+                                  type="button"
+                                  class="bias-btn ${item.bias === "long" ? "selected" : ""}"
+                                  data-bias-id="${item.id}"
+                                  data-bias="long"
+                                >
+                                  LONG
+                                </button>
+                                <button
+                                  type="button"
+                                  class="bias-btn ${item.bias === "short" ? "selected" : ""}"
+                                  data-bias-id="${item.id}"
+                                  data-bias="short"
+                                >
+                                  SHORT
+                                </button>
+                              </div>
+                            </div>
+
+                            <button type="button" class="reset-btn" data-reset="${item.id}">
+                              RESET
+                            </button>
+                          </div>
+                        </article>
+                      `
+                        )
+                        .join("")
+                    : `<div class="pair-name" style="padding:6px;">No instruments match in this section.</div>`
+                }
+              </div>
+            </section>
+          `;
+        })
+        .join("");
+
+      app.querySelectorAll(".section-header").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.section;
+          if (collapsedSections.has(key)) collapsedSections.delete(key);
+          else collapsedSections.add(key);
+          render();
+        });
+      });
+
+      app.querySelectorAll(".state-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setStatus(btn.dataset.id, btn.dataset.state);
+        });
+      });
+
+      app.querySelectorAll(".bias-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          toggleBias(btn.dataset.biasId, btn.dataset.bias);
+        });
+      });
+
+      app.querySelectorAll(".note-input").forEach((input) => {
+        input.addEventListener("input", () => {
+          setNote(input.dataset.noteId, input.value);
+        });
+      });
+
+      app.querySelectorAll(".reset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetItem(btn.dataset.reset);
+        });
+      });
+    }
+
+    document.getElementById("resetAllBtn").addEventListener("click", resetAll);
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll(".cat-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        activeCategory = chip.dataset.cat;
+        document
+          .querySelectorAll(".cat-chip")
+          .forEach((c) => c.classList.toggle("active", c === chip));
+        render();
+      });
+    });
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        activeFilter = chip.dataset.filter;
+        document
+          .querySelectorAll(".filter-chip")
+          .forEach((c) => c.classList.toggle("active", c === chip));
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
